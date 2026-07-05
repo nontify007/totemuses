@@ -1,0 +1,51 @@
+plugins {
+	id 'fabric-loom' version '1.9-SNAPSHOT'
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// เพิ่ม maven repo อื่น ๆ ตรงนี้ถ้าจำเป็น
+}
+
+dependencies {
+	// Minecraft ตัวเกม
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	// Yarn mappings (ชื่อ method/field ที่อ่านรู้เรื่อง)
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	// Fabric Loader
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// Fabric API (ใช้ event ต่าง ๆ เช่น ScreenEvents, ClientTickEvents, KeyBindingHelper)
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+	inputs.property "version", project.version
+	filteringCharset "UTF-8"
+
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	from("LICENSE") {
+		rename { "${it}_${project.base.archivesName.get()}" }
+	}
+}
